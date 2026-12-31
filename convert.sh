@@ -2,7 +2,10 @@
 # Converts every .html / .zip (or html-inside-zip) in the given folder to PDF in <folder>/PDFs
 DIR="$1"
 OUT="$DIR/PDFs"
-HELPER="$(cd "$(dirname "$0")" && pwd)/html2pdf"
+RES="$(cd "$(dirname "$0")" && pwd)"
+HELPER="$RES/html2pdf"
+# macOS older than 11 (e.g. 10.14 Mojave) needs the legacy web engine helper
+[ "$(sw_vers -productVersion | cut -d. -f1)" -lt 11 ] && HELPER="$RES/html2pdf_legacy"
 mkdir -p "$OUT"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
