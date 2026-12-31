@@ -17,5 +17,9 @@ on run
 	if skipN is not "0" then set msg to msg & ", " & skipN & " already done"
 	if failN is not "0" then set msg to msg & ", " & failN & " failed"
 	do shell script "open " & quoted form of (folderPath & "/PDFs")
-	display notification msg with title "Receipts to PDF"
+	if failN is not "0" then
+		display alert "Receipts to PDF" message msg & ". Details are in PDFs/log.txt" as warning
+	else
+		display notification msg with title "Receipts to PDF"
+	end if
 end run

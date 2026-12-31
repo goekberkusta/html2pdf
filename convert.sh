@@ -8,15 +8,21 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 ok=0; fail=0; skip=0
 
+LOG="$OUT/log.txt"
+{ echo "run: $(date)"; echo "macOS: $(sw_vers -productVersion 2>&1) $(uname -m)"; echo "helper: $(ls -l "$HELPER" 2>&1)"; } > "$LOG"
+
 topdf() { # $1 html file, $2 output pdf
-  "$HELPER" "$1" "$2" >/dev/null 2>&1
+  "$HELPER" "$1" "$2" >>"$LOG" 2>&1
+  rc=$?
+  echo "html2pdf rc=$rc for: $1" >> "$LOG"
   [ -s "$2" ]
 }
 
 shopt -s nullglob nocaseglob
 for f in "$DIR"/*.html "$DIR"/*.htm "$DIR"/*.zip; do
   base=$(basename "$f"); name="${base%.*}"
-  if unzip -tq "$f" >/dev/null 2>&1; then
+  echo "file: $f" >> "$LOG"
+  if unzip -tq "$f" >>"$LOG" 2>&1; then
     d="$WORK/x_$name"; mkdir -p "$d"; unzip -qo "$f" -d "$d" 2>/dev/null
     list=$(find "$d" -type f \( -iname '*.html' -o -iname '*.htm' \) -not -path '*/__MACOSX/*')
     [ -z "$list" ] && { fail=$((fail+1)); continue; }
